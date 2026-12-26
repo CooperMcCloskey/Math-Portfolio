@@ -11,7 +11,7 @@
   let start: DOMHighResTimeStamp;
   let prev: DOMHighResTimeStamp;
 
-  let speed = 10;
+  let speed = 5;
   let env: Environment;
   
   function init(timestamp: DOMHighResTimeStamp){

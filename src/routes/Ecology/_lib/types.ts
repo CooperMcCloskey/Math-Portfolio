@@ -1,38 +1,33 @@
+import { type Vec } from "#lib/utils/vector.js"
+
 export type SpeciesLabel = "predator" | "prey"
 export type SpeciesParameters = {
+  color: string,
   diffusionCoefficient: number
+  prey: SpeciesLabel[]
 }
 export type SpeciesRecord = Record<SpeciesLabel, SpeciesParameters>
 
-export class Vec2 {
-  x: number;
-  y: number;
-  constructor(x: number, y: number){this.x = x; this.y = y}
-  
-  add(p: Vec2): Vec2{return new Vec2(this.x + p.x, this.y + p.y)}
-}
-
 export type Individual = {
   type: SpeciesLabel
-  position: Vec2
+  position: Vec<2>
 }
 
-export type EventLabel = "move"
-export type Event = {
-  rate: number |(()=>number),
-  apply: (...params: any[])=>void,
-}
-export type EventRecord = Record<EventLabel, Event>
+export type EventLabel = "move" | "reproduce" | "predate"
+export type Event = {rate: number, apply: ()=>void}
+
+type eventGenerators = (env: Environment, i: Individual)=>Event[]
+export type EventGeneratorRecord = Record<EventLabel, eventGenerators>
 
 export type Domain = {
-  in: (p: Vec2)=>boolean;
-  random: ()=>Vec2;
+  in: (p: Vec<2>)=>boolean;
+  random: ()=>Vec<2>;
 }
 
 export type Environment = {
   time: number,
   species: SpeciesRecord,
-  individuals: Individual[],
-  events: EventRecord,
+  individuals: Set<Individual>,
+  events: EventGeneratorRecord,
   domain: Domain,
 }

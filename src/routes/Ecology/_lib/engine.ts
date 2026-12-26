@@ -1,16 +1,19 @@
-import { arrMin } from "#lib/utils.ts";
-import { moveRate } from "./constants";
-import type { Environment } from "./types";
+import { ArrayUtils } from "#lib/utils/array.js";
+import { type Environment, type Individual } from "./types";
 
-function sampleEvent(rate: number): number{
+function sampleWaitingDistribution(rate: number): number{
   const u = Math.random();
   return -Math.log(1-u)/rate
 }
 
+function generateEvents(env: Environment, i: Individual){ return Object.values(env.events).map((eventGenerator)=>eventGenerator(env, i)).flat() }
+
 export function stepEnv(env: Environment): number{
-  const eventTimes = env.individuals.map((i)=>sampleEvent(moveRate));
-  const [chosenEvent, timeElapsed] = arrMin(eventTimes);
-  env.events.move.apply(chosenEvent);
+  const individuals = [...env.individuals];
+  const events = individuals.map((i)=>generateEvents(env, i)).flat()
+  const eventTimes = events.map((e)=>sampleWaitingDistribution(e.rate))
+  const [chosenEvent, timeElapsed] = ArrayUtils.min(eventTimes);
+  events[chosenEvent].apply();
   env.time += timeElapsed
   return timeElapsed;
 }

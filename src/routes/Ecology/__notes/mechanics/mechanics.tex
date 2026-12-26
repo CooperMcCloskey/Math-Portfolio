@@ -1,0 +1,23 @@
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}  
+\usepackage{amsmath}
+\pagestyle{empty}
+\begin{document}
+
+\noindent
+\textbf{\large Mechanics } \hfill \textbf{9 December 2026}
+\par\vspace{0.3em}
+\noindent\rule{\textwidth}{0.4pt}
+\vspace{0.8em}
+
+The model uses the stochastic simulation algorithm. All possible events have a rate $r_e$, the expected number of times it will occur per unit of time. Each step, all possible events get a time $t_i$ where $t_i \sim \text{Exp}(1/r_e)$. 
+
+
+Individuals moving is an event with rate $m$. When the event occurs, the individual will move according to the following algorithm:
+\begin{enumerate}
+  \item Choose a uniform random angle $\theta \in [0, 2\pi)$
+  \item The new position is $x' = x + l_s \cdot (\cos\theta, \sin\theta)$. Where $l_s = \sqrt{4D_s/m}$ and $D_s$ is the diffusion coefficient.
+  \item If $x'$ is not allowed (e.g. outside the habitat), reject the move and keep the individual at $x$.
+\end{enumerate}
+\end{document}
