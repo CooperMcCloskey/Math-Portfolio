@@ -1,45 +1,44 @@
 import { type Environment, type EventGeneratorRecord, type Individual, type SpeciesLabel, type SpeciesRecord, type Domain, type Event } from "./types";
-import { moveRate, predationThreshold, reproductionThreshold } from "./constants";
+import { dt, predationThreshold, reproductionThreshold } from "./constants";
 import { ObjectUtils } from "#lib/utils/object.js";
-import { type Vec, Vector } from "#lib/utils/vector.js";
+import { Vector } from "#lib/utils/vector.js";;
 
 let species: SpeciesRecord = {
   prey: {
     color: "#3dc468",
-    diffusionCoefficient: .001,
+    diffusionCoefficient: 1e-6,
     prey: []
   },
   predator: {
     color: "#aa3131",
-    diffusionCoefficient: .001,
+    diffusionCoefficient: 1e-6,
     prey: ["prey"]
   },
 }
 
-const stepLengths : Record<SpeciesLabel, number> = ObjectUtils.mapValues(species, (p)=>Math.sqrt(4* p.diffusionCoefficient / moveRate));
+const stepSD : Record<SpeciesLabel, number> = ObjectUtils.mapValues(species, (p)=>Math.sqrt(2 * p.diffusionCoefficient * dt));
 
 function genCommunity(popSizes: Record<SpeciesLabel, number>): Individual[]{
   const populations = Object.entries(popSizes)
     .map(([type, n])=>
       Array.from(
         {length: n}, 
-        ()=>({type, position: Vector.random(2)} as Individual)
+        ()=>({type, position: Vector.uniformRandom(2)} as Individual)
       )
     )
   return populations.flat();
 }
 
 const individuals = new Set<Individual>(genCommunity({
-  predator: 5,
-  prey: 20
+  predator: 50,
+  prey: 200
 }))
 
 const eventGenerators: EventGeneratorRecord = {
   move: (env, i)=>[{
-    rate: moveRate,
+    p: 1,
     apply: ()=>{
-      const theta = Math.random() * Math.PI * 2;
-      const step: Vec<2> = [stepLengths[i.type] * Math.cos(theta), stepLengths[i.type] * Math.sin(theta)]
+      const step = Vector.normalRandom(2, stepSD[i.type])
       const newPosition = Vector.add(i.position, step);
       if(env.domain.in(newPosition)) i.position = newPosition;
     }
@@ -50,7 +49,7 @@ const eventGenerators: EventGeneratorRecord = {
       a.type === b.type && 
       a !== b
     ).map<Event>((b)=>({
-      rate: 0.05,
+      p: 0.01,
       apply: ()=>{
         env.individuals.add({
           type: a.type, 
@@ -64,14 +63,14 @@ const eventGenerators: EventGeneratorRecord = {
       env.species[a.type].prey.includes(b.type) &&
       a !== b
     ).map<Event>((b)=>({
-      rate: 0.2,
+      p: 0.01,
       apply: ()=>env.individuals.delete(b)
     }))
   }
 
 const domain: Domain = {
   in: (p)=>{return p[0] >= 0 && p[0] <= 1 && p[1] >= 0 && p[1] <= 1},
-  random: ()=>Vector.random(2)
+  random: ()=>Vector.uniformRandom(2)
 }
 
 export function newEnv(): Environment{

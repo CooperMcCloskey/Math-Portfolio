@@ -1,7 +1,7 @@
 import { type Vec, Vector } from "#lib/utils/vector.js";
 import { type Environment } from "./types";
 
-const individualSize = 8;
+const individualSize = 4;
 const canvasBufferSize = 0.05
 
 export function drawEnv(
