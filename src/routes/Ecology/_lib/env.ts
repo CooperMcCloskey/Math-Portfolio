@@ -1,7 +1,7 @@
 import { type Environment, type EventGeneratorRecord, type Individual, type SpeciesLabel, type SpeciesRecord, type Domain, type Event } from "./types";
 import { dt, predationThreshold, reproductionThreshold } from "./constants";
-import { ObjectUtils } from "#lib/utils/object.js";
-import { Vector } from "#lib/utils/vector.js";;
+import { Vector } from "utils/math";
+import { ObjectUtils } from "utils/js";
 
 let species: SpeciesRecord = {
   prey: {

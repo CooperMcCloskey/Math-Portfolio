@@ -26,6 +26,6 @@
 		"vite": "^8.3.8"
 	},
 	"dependencies": {
-		"ui": "file:../ui"
+		"utils": "file:../utils"
 	}
 }

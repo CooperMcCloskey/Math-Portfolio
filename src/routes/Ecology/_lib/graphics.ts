@@ -1,4 +1,4 @@
-import { type Vec, Vector } from "#lib/utils/vector.js";
+import { Vector, type Vec } from "utils/math";
 import { type Environment } from "./types";
 
 const individualSize = 4;
